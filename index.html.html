@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملف المهمة: عوالم الجحيم المتمردة | انفوسفير</title>
+    
+    <!-- خط كايرو العربي الحديث -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        space: '#05070B',
+                        panel: '#0B0F17',
+                        molten: '#FF4D1A',
+                        amberGlow: '#F59E0B',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* تنسيقات مخصصة للخلفية الفضائية وتأثيرات الكواكب */
+        body {
+            background-color: #05070B;
+            color: #F3F4F6;
+            overflow-x: hidden;
+        }
+
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .content-layer {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* تأثيرات الكواكب المتوهجة */
+        .planet-orb {
+            border-radius: 9999px;
+            position: relative;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .planet-wasp {
+            background: radial-gradient(circle at 30% 30%, #FDE047 0%, #FF4D1A 45%, #7C2D12 80%, #1C0A05 100%);
+            box-shadow: 0 0 35px rgba(255, 77, 26, 0.45), inset -12px -12px 24px rgba(0, 0, 0, 0.8);
+        }
+
+        .planet-hd {
+            background: radial-gradient(circle at 30% 30%, #60A5FA 0%, #2563EB 45%, #1E3A8A 80%, #090D1F 100%);
+            box-shadow: 0 0 35px rgba(59, 130, 246, 0.45), inset -12px -12px 24px rgba(0, 0, 0, 0.8);
+        }
+
+        .planet-cancri {
+            background: radial-gradient(circle at 35% 30%, #F59E0B 0%, #DC2626 40%, #450A0A 78%, #090505 100%);
+            box-shadow: 0 0 35px rgba(245, 158, 11, 0.4), inset -12px -12px 24px rgba(0, 0, 0, 0.85);
+        }
+
+        .planet-k2 {
+            background: radial-gradient(circle at 30% 30%, #FEF08A 0%, #EA580C 38%, #991B1B 75%, #180808 100%);
+            box-shadow: 0 0 40px rgba(234, 88, 12, 0.55), inset -12px -12px 24px rgba(0, 0, 0, 0.8);
+        }
+
+        /* شريط التقدم المتحرك */
+        .bar-fill {
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* نبض مؤشر الحالة */
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.25); }
+        }
+        .live-dot {
+            animation: pulse-dot 2s infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-molten/30 selection:text-white">
+
+    <!-- خلفية النجوم المتحركة -->
+    <canvas id="starfield"></canvas>
+
+    <div class="content-layer max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-12 sm:space-y-16">
+
+        <!-- الترويسة الرئيسية (Header) -->
+        <header class="border-b border-white/10 pb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+                <!-- شعار انفوسفير -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-molten to-amberGlow p-[1px] shadow-lg shadow-molten/20">
+                        <div class="w-full h-full bg-space rounded-[11px] flex items-center justify-center">
+                            <svg class="w-6 h-6 text-amberGlow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <circle cx="12" cy="12" r="4.5" />
+                                <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-xl font-black tracking-tight text-white leading-none">انفوسفير</div>
+                        <div class="text-xs font-semibold text-amberGlow/90 mt-1">غلاف معلوماتي</div>
+                    </div>
+                </div>
+
+                <!-- مؤشر الحالة -->
+                <div class="inline-flex items-center gap-2 self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-gray-300">
+                    <span class="w-2 h-2 rounded-full bg-molten live-dot"></span>
+                    <span>ملف تفاعلي مرافق للحلقة</span>
+                </div>
+            </div>
+
+            <!-- عنوان السلسلة -->
+            <div class="max-w-3xl">
+                <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-molten mb-2">ملف المهمة // سلسلة وثائقية</p>
+                <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight mb-4">
+                    عوالم الجحيم المتمردة
+                </h1>
+                <p class="text-sm sm:text-base text-gray-400 leading-relaxed">
+                    استكشف بيانات الرصد الحقيقية لأكثر الكواكب الخارجية تطرفاً في مجرتنا، اختبر صمود مسابيرك الفضائية على أسطحها، وساهم في توجيه تلسكوب <span class="text-white font-semibold">انفوسفير</span> نحو الحلقة القادمة.
+                </p>
+            </div>
+        </header>
+
+        <!-- القسم الأول: رادار العوالم المتمردة -->
+        <section id="radar" class="space-y-6">
+            <div class="flex items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold text-amberGlow">01 // استكشاف البيانات</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">رادار العوالم المتمردة</h2>
+                </div>
+                <span class="text-xs text-gray-500 hidden sm:inline">اختر كوكباً لعرض لوحة القياس</span>
+            </div>
+
+            <!-- بطاقات اختيار الكواكب -->
+            <div id="planet-selector" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <!-- يتم توليد البطاقات عبر JavaScript -->
+            </div>
+
+            <!-- لوحة القياس التفصيلية (Telemetry Dashboard) -->
+            <div class="bg-panel/85 backdrop-blur-md border border-white/10 rounded-2xl p-5 sm:p-8 shadow-2xl">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    
+                    <!-- معاينة الكوكب -->
+                    <div class="lg:col-span-4 flex flex-col items-center text-center space-y-4">
+                        <div id="dash-orb" class="planet-orb planet-wasp w-32 h-32 sm:w-40 sm:h-40"></div>
+                        <div>
+                            <div id="dash-en-name" class="text-xs font-bold tracking-widest text-amberGlow uppercase" dir="ltr">WASP-76b</div>
+                            <h3 id="dash-ar-name" class="text-xl sm:text-2xl font-black text-white mt-1">كوكب أمطار الحديد المنصهر</h3>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-2 text-xs">
+                            <span id="dash-distance" class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300">المسافة: 640 سنة ضوئية</span>
+                            <span id="dash-orbit" class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300">السنة: 1.8 يوم أرضي</span>
+                        </div>
+                    </div>
+
+                    <!-- مؤشرات المقارنة والإحاطة العلمية -->
+                    <div class="lg:col-span-8 space-y-6">
+                        <!-- مقارنة الحرارة -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-baseline text-sm">
+                                <span class="font-bold text-gray-200">درجة الحرارة السطحية</span>
+                                <div class="text-left">
+                                    <span id="dash-temp" class="text-lg font-black text-molten">2,400°C</span>
+                                    <span id="dash-temp-ratio" class="text-xs text-gray-400 mr-1.5">(160 ضعف حرارة الأرض)</span>
+                                </div>
+                            </div>
+                            <div class="w-full h-2.5 bg-white/5 rounded-full overflow-hidden border border-white/5">
+                                <div id="dash-temp-bar" class="bar-fill h-full bg-gradient-to-l from-molten to-amberGlow rounded-full" style="width: 80%;"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-gray-500">
+                                <span>متوسط الأرض: 15°C</span>
+                                <span>الحد الأقصى للرادار: 3,000°C</span>
+                            </div>
+                        </div>
+
+                        <!-- مقارنة سرعة الرياح -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-baseline text-sm">
+                                <span class="font-bold text-gray-200">سرعة الرياح القصوى</span>
+                                <div class="text-left">
+                                    <span id="dash-wind" class="text-lg font-black text-amberGlow">18,000 كم/س</span>
+                                    <span id="dash-wind-ratio" class="text-xs text-gray-400 mr-1.5">(71 ضعف إعصار من الفئة الخامسة)</span>
+                                </div>
+                            </div>
+                            <div class="w-full h-2.5 bg-white/5 rounded-full overflow-hidden border border-white/5">
+                                <div id="dash-wind-bar" class="bar-fill h-full bg-gradient-to-l from-amberGlow to-yellow-300 rounded-full" style="width: 100%;"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-gray-500">
+                                <span>إعصار الفئة 5 على الأرض: 252 كم/س</span>
+                                <span>الحد الأقصى للرادار: 18,000 كم/س</span>
+                            </div>
+                        </div>
+
+                        <!-- الإحاطة العلمية -->
+                        <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                            <div class="text-xs font-bold text-amberGlow mb-1.5">الإحاطة العلمية // Scientific Briefing</div>
+                            <p id="dash-brief" class="text-sm text-gray-300 leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم الثاني: مختبر الصمود -->
+        <section id="simulator" class="space-y-6">
+            <div>
+                <span class="text-xs font-bold text-amberGlow">02 // محاكاة الهبوط</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">مختبر الصمود</h2>
+                <p class="text-sm text-gray-400 mt-1">
+                    اختر نوع الدرع واختبر مدة صموده على الكوكب المحدد حالياً: 
+                    <span id="sim-active-planet" class="text-molten font-bold">WASP-76b (كوكب أمطار الحديد المنصهر)</span>
+                </p>
+            </div>
+
+            <div class="bg-panel/85 backdrop-blur-md border border-white/10 rounded-2xl p-5 sm:p-8 space-y-6">
+                <!-- خيارات الدروع -->
+                <div id="probe-options" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                    <!-- يتم توليدها عبر JS -->
+                </div>
+
+                <!-- زر الإطلاق -->
+                <div class="flex flex-col sm:flex-row items-center gap-4">
+                    <button id="launch-btn" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-l from-molten to-amberGlow text-space font-black text-sm sm:text-base hover:brightness-110 active:scale-[0.98] transition shadow-lg shadow-molten/25">
+                        إطلاق المسبار نحو السطح
+                    </button>
+                    <span id="sim-status-text" class="text-xs sm:text-sm text-gray-400 font-semibold">جاهز للإطلاق...</span>
+                </div>
+
+                <!-- شريط المحاكاة الحي -->
+                <div id="sim-progress-wrap" class="hidden space-y-2">
+                    <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden">
+                        <div id="sim-progress-bar" class="h-full bg-molten rounded-full transition-all duration-150" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- نتيجة المحاكاة -->
+                <div id="sim-result" class="hidden p-5 rounded-xl bg-molten/10 border border-molten/30 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-molten/20 pb-3">
+                        <span class="text-xs font-bold text-molten uppercase">تقرير فقدان الإشارة // Telemetry Lost</span>
+                        <span id="sim-duration" class="px-3 py-1 rounded-lg bg-molten/20 text-white font-black text-sm"></span>
+                    </div>
+                    <p id="sim-reason" class="text-sm text-gray-200 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم الثالث: اختبر حدسك الكوني -->
+        <section id="quiz" class="space-y-6">
+            <div>
+                <span class="text-xs font-bold text-amberGlow">03 // تحدي المعرفة</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">اختبر حدسك الكوني</h2>
+            </div>
+
+            <div class="bg-panel/85 backdrop-blur-md border border-white/10 rounded-2xl p-5 sm:p-8">
+                <div id="quiz-container" class="space-y-6">
+                    <!-- يتم توليد الأسئلة عبر JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم الرابع: غرفة العمليات - وجّه التلسكوب -->
+        <section id="poll" class="space-y-6">
+            <div>
+                <span class="text-xs font-bold text-amberGlow">04 // قرار الجمهور</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">غرفة العمليات: وجّه التلسكوب</h2>
+                <p class="text-sm text-gray-400 mt-1">أي لغز كوني أو عالم متمرد تريد أن نفكك أسراره في الحلقة الوثائقية القادمة (20 دقيقة)؟</p>
+            </div>
+
+            <div class="bg-panel/85 backdrop-blur-md border border-white/10 rounded-2xl p-5 sm:p-8 space-y-4">
+                <div id="poll-options" class="space-y-3">
+                    <!-- يتم توليد خيارات التصويت عبر JS -->
+                </div>
+                <div id="poll-feedback" class="hidden p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-semibold">
+                    تم تسجيل توجيهك بنجاح في غرفة عمليات انفوسفير. شكراً لمشاركتك في صناعة الحلقة القادمة!
+                </div>
+            </div>
+        </section>
+
+        <!-- التذييل (Footer) -->
+        <footer class="border-t border-white/10 pt-8 pb-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-gray-300">انفوسفير</span>
+                <span>•</span>
+                <span>غلاف معلوماتي</span>
+            </div>
+            <div>ملف مهمة تفاعلي مصمم خصيصاً لمتابعي سلسلة عوالم الجحيم المتمردة</div>
+        </footer>
+
+    </div>
+
+    <script>
+        /* =========================================================
+           1. خلفية النجوم المتحركة (Responsive Starfield Canvas)
+           ========================================================= */
+        (function initStarfield() {
+            const canvas = document.getElementById('starfield');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+            const starCount = 110;
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                stars = Array.from({ length: starCount }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.3 + 0.3,
+                    alpha: Math.random() * 0.6 + 0.2,
+                    speed: Math.random() * 0.15 + 0.03
+                }));
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (const s of stars) {
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                    ctx.fill();
+                    s.y -= s.speed;
+                    if (s.y < 0) {
+                        s.y = canvas.height;
+                        s.x = Math.random() * canvas.width;
+                    }
+                }
+                requestAnimationFrame(draw);
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+            draw();
+        })();
+
+        /* =========================================================
+           2. بيانات الكواكب (رادار العوالم المتمردة)
+           ========================================================= */
+        const planets = [
+            {
+                id: 'wasp76b',
+                enName: 'WASP-76b',
+                arName: 'كوكب أمطار الحديد المنصهر',
+                orbClass: 'planet-wasp',
+                temp: 2400,
+                wind: 18000,
+                distance: '640 سنة ضوئية',
+                orbit: '1.8 يوم أرضي',
+                brief: 'عملاق غازي فائق الحرارة في حالة تقييد مدي (Tidally Locked) مع نجمه. تصل حرارة جانبه النهاري إلى درجة تبخر الحديد، فتحمله رياح عاتية إلى الجانب الليلي الأبرد ليتكثف ويهطل على شكل أمطار من الحديد المنصهر.',
+                simResults: {
+                    suit: { duration: 'أقل من 0.05 ثانية', reason: 'التبخر الفوري للبدلة بالكامل نتيجة الإشعاع الحراري الهائل الذي يتجاوز درجة انصهار معظم المعادن.' },
+                    titanium: { duration: '1.4 ثانية', reason: 'انصهار هيكل التيتانيوم (درجة انصهاره 1,668°C) وتمزق أجهزة الاستشعار تحت ضغط الرياح الأسرع من الصوت.' },
+                    parker: { duration: '6.5 ثوانٍ', reason: 'صمد الدرع الكربوني أمام الحرارة الأولية، لكن اصطدام قطرات الحديد المنصهر بسرعة 18,000 كم/س اخترق الطبقة الواقية.' }
+                }
+            },
+            {
+                id: 'hd189733b',
+                enName: 'HD 189733b',
+                arName: 'كوكب عواصف الزجاج',
+                orbClass: 'planet-hd',
+                temp: 1000,
+                wind: 8700,
+                distance: '64 سنة ضوئية',
+                orbit: '2.2 يوم أرضي',
+                brief: 'يخدعك لونه الأزرق الكوبالتي الشبيه بالأرض؛ فهذا اللون ناتج عن سحب مشبعة بجزيئات السيليكات (Silicate Clouds). تهطل عليه أمطار من الزجاج المنصهر بشكل أفقي وبسرعة تفوق سرعة الصوت بسبع مرات.',
+                simResults: {
+                    suit: { duration: 'أقل من 0.2 ثانية', reason: 'تمزق فوري للغلاف الواقي بفعل شظايا الزجاج المندفعة أفقياً بسرعة 8,700 كم/س.' },
+                    titanium: { duration: '8 ثوانٍ', reason: 'تحمّل التيتانيوم درجة الحرارة (1,000°C)، لكن التآكل الميكانيكي الناتج عن عواصف السيليكات الزجاجية حطّم الهوائيات والهيكل.' },
+                    parker: { duration: '42 ثانية', reason: 'أداء استثنائي في تحمل الحرارة، لكن الضغط الديناميكي للرياح العاتية أطاح بتوازن المسبار وقطع الاتصال مع المدار.' }
+                }
+            },
+            {
+                id: 'cancri55e',
+                enName: '55 Cancri e',
+                arName: 'عالم المحيطات البركانية',
+                orbClass: 'planet-cancri',
+                temp: 2000,
+                wind: 5000,
+                distance: '41 سنة ضوئية',
+                orbit: '17.7 ساعة',
+                brief: 'كوكب أرض فائقة (Super-Earth) صخري يدور قريباً جداً من نجمه لدرجة أن جانبه النهاري عبارة عن محيط متواصل من الحمم البركانية (Lava Ocean)، وتُشير أرصاد تلسكوب جيمس ويب إلى احتمال وجود غلاف جوي متجدد من الغازات البركانية.',
+                simResults: {
+                    suit: { duration: 'أقل من 0.1 ثانية', reason: 'فشل حراري كامل فور الاقتراب من السطح المنصهر مع استنشاق غازات بركانية سامة ومشحونة.' },
+                    titanium: { duration: '2.1 ثانية', reason: 'تجاوزت حرارة المحيط البركاني (2,000°C) نقطة انصهار التيتانيوم، مما أدى إلى ذوبان قوائم الهبوط وغرق المسبار.' },
+                    parker: { duration: '14 ثانية', reason: 'نجح الدرع الكربوني في مقاومة الحرارة السطحية، لكن غوص المسبار في الحمم الكثيفة أدى إلى تعطل الأنظمة الإلكترونية.' }
+                }
+            },
+            {
+                id: 'k2141b',
+                enName: 'K2-141b',
+                arName: 'كوكب الصخور المتبخرة',
+                orbClass: 'planet-k2',
+                temp: 3000,
+                wind: 5000,
+                distance: '202 سنة ضوئية',
+                orbit: '6.7 ساعات',
+                brief: 'أحد أكثر الكواكب الخارجية (Exoplanets) جنوناً على الإطلاق؛ تصل حرارة سطحه إلى 3,000°C، مما يؤدي إلى تبخر الصخور نفسها لتكوّن غلافاً جوياً من بخار الصخور يتكثف لاحقاً ويهطل كمطر صخري فوق محيط من الصهارة.',
+                simResults: {
+                    suit: { duration: 'أقل من 0.01 ثانية', reason: 'تحول فوري إلى بلازما وبخار قبل حتى ملامسة الطبقات السفلى من الغلاف الجوي الصخري.' },
+                    titanium: { duration: '0.6 ثانية', reason: 'الحرارة البالغة 3,000°C تفوق قدرة أي سبيكة معدنية تقليدية، مما أدى إلى تبخر الهيكل في الجو.' },
+                    parker: { duration: '3.2 ثوانٍ', reason: 'حتى الدرع الكربوني المتطور وصل إلى حده الأقصى أمام سحب الصخور المتبخرة وتكاثف الصهارة على عدساته.' }
+                }
+            }
+        ];
+
+        let activePlanet = planets[0];
+        let activeProbe = 'parker';
+        let simRunning = false;
+
+        const selectorEl = document.getElementById('planet-selector');
+
+        function renderPlanetCards() {
+            selectorEl.innerHTML = planets.map(p => {
+                const isSelected = p.id === activePlanet.id;
+                return `
+                    <button onclick="selectPlanet('${p.id}')" class="text-right p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between gap-3 ${
+                        isSelected 
+                        ? 'bg-molten/10 border-molten shadow-lg shadow-molten/15' 
+                        : 'bg-panel/70 border-white/10 hover:border-white/25 hover:bg-white/[0.04]'
+                    }">
+                        <div class="flex items-center justify-between w-full">
+                            <div class="planet-orb ${p.orbClass} w-9 h-9 shrink-0"></div>
+                            <span class="text-[11px] font-bold tracking-wider ${isSelected ? 'text-amberGlow' : 'text-gray-500'}" dir="ltr">${p.enName}</span>
+                        </div>
+                        <div>
+                            <div class="text-sm font-extrabold text-white leading-snug">${p.arName}</div>
+                            <div class="text-xs text-gray-400 mt-1">${p.temp.toLocaleString('en-US')}°C</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function updateDashboard() {
+            const p = activePlanet;
+            document.getElementById('dash-orb').className = `planet-orb ${p.orbClass} w-32 h-32 sm:w-40 sm:h-40`;
+            document.getElementById('dash-en-name').textContent = p.enName;
+            document.getElementById('dash-ar-name').textContent = p.arName;
+            document.getElementById('dash-distance').textContent = `المسافة: ${p.distance}`;
+            document.getElementById('dash-orbit').textContent = `السنة: ${p.orbit}`;
+
+            const tempRatio = Math.round(p.temp / 15);
+            const windRatio = Math.round(p.wind / 252);
+
+            document.getElementById('dash-temp').textContent = `${p.temp.toLocaleString('en-US')}°C`;
+            document.getElementById('dash-temp-ratio').textContent = `(${tempRatio} ضعف حرارة الأرض)`;
+            document.getElementById('dash-temp-bar').style.width = `${Math.min(100, (p.temp / 3000) * 100)}%`;
+
+            document.getElementById('dash-wind').textContent = `${p.wind.toLocaleString('en-US')} كم/س`;
+            document.getElementById('dash-wind-ratio').textContent = `(${windRatio} ضعف إعصار الفئة 5)`;
+            document.getElementById('dash-wind-bar').style.width = `${Math.min(100, (p.wind / 18000) * 100)}%`;
+
+            document.getElementById('dash-brief').textContent = p.brief;
+
+            // تحديث اسم الكوكب في مختبر الصمود
+            document.getElementById('sim-active-planet').textContent = `${p.enName} (${p.arName})`;
+            document.getElementById('sim-result').classList.add('hidden');
+            document.getElementById('sim-status-text').textContent = 'جاهز للإطلاق...';
+        }
+
+        window.selectPlanet = function(id) {
+            activePlanet = planets.find(p => p.id === id) || planets[0];
+            renderPlanetCards();
+            updateDashboard();
+        };
+
+        /* =========================================================
+           3. مختبر الصمود (Probe Survival Simulator)
+           ========================================================= */
+        const probes = [
+            { id: 'suit', title: 'درع بشري عادي', desc: 'بدلة فضاء تقليدية مخصصة لمدار الأرض المنخفض' },
+            { id: 'titanium', title: 'مسبار من التيتانيوم', desc: 'سبائك فضائية قياسية تتحمل حتى 1,668°C' },
+            { id: 'parker', title: 'درع كربوني متطور', desc: 'مستوحى من تقنية مسبار باركر الشمسي' }
+        ];
+
+        function renderProbes() {
+            const container = document.getElementById('probe-options');
+            container.innerHTML = probes.map(pr => {
+                const selected = pr.id === activeProbe;
+                return `
+                    <button onclick="selectProbe('${pr.id}')" class="text-right p-4 rounded-xl border transition-all ${
+                        selected 
+                        ? 'bg-amberGlow/10 border-amberGlow text-white' 
+                        : 'bg-white/[0.02] border-white/10 text-gray-300 hover:border-white/25'
+                    }">
+                        <div class="font-bold text-sm ${selected ? 'text-amberGlow' : 'text-white'}">${pr.title}</div>
+                        <div class="text-xs text-gray-400 mt-1 leading-relaxed">${pr.desc}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.selectProbe = function(id) {
+            if (simRunning) return;
+            activeProbe = id;
+            renderProbes();
+            document.getElementById('sim-result').classList.add('hidden');
+        };
+
+        document.getElementById('launch-btn').addEventListener('click', () => {
+            if (simRunning) return;
+            simRunning = true;
+
+            const statusEl = document.getElementById('sim-status-text');
+            const wrapEl = document.getElementById('sim-progress-wrap');
+            const barEl = document.getElementById('sim-progress-bar');
+            const resEl = document.getElementById('sim-result');
+
+            resEl.classList.add('hidden');
+            wrapEl.classList.remove('hidden');
+            barEl.style.width = '0%';
+
+            const steps = [
+                { p: 30, text: `اختراق الغلاف الجوي لكوكب ${activePlanet.enName}...` },
+                { p: 65, text: 'تحذير: ارتفاع حرج في الحرارة والضغط الديناميكي...' },
+                { p: 100, text: 'انقطاع الإشارة! جاري تحليل البيانات الأخيرة...' }
+            ];
+
+            let idx = 0;
+            const interval = setInterval(() => {
+                barEl.style.width = steps[idx].p + '%';
+                statusEl.textContent = steps[idx].text;
+                idx++;
+                if (idx >= steps.length) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        const data = activePlanet.simResults[activeProbe];
+                        document.getElementById('sim-duration').textContent = `مدة الصمود: ${data.duration}`;
+                        document.getElementById('sim-reason').textContent = data.reason;
+                        resEl.classList.remove('hidden');
+                        wrapEl.classList.add('hidden');
+                        statusEl.textContent = 'اكتملت المحاكاة.';
+                        simRunning = false;
+                    }, 350);
+                }
+            }, 420);
+        });
+
+        /* =========================================================
+           4. اختبر حدسك الكوني (3-Question Interactive Quiz)
+           ========================================================= */
+        const quizData = [
+            {
+                q: 'لماذا يواجه أحد جانبي كوكب WASP-76b نجمه بشكل دائم بينما يغرق الجانب الآخر في ليل أبدي؟',
+                options: [
+                    'بسبب ظاهرة التقييد المدي (Tidally Locked) الناتجة عن قربه الشديد من نجمه',
+                    'لأن الكوكب لا يدور حول نفسه ولا حول نجمه إطلاقاً',
+                    'بسبب وجود قمر ضخم يوقف دورانه تماماً'
+                ],
+                correct: 0,
+                explain: 'القرب الشديد من النجم يخلق قوى جاذبية هائلة تجعل فترة دوران الكوكب حول نفسه مطابقة لفترة دورانه حول نجمه، تماماً مثل القمر مع الأرض.'
+            },
+            {
+                q: 'ما السبب الحقيقي وراء اللون الأزرق الجذاب لكوكب HD 189733b؟',
+                options: [
+                    'محيطات عميقة من المياه السائلة تشبه الأرض',
+                    'سحب مشبعة بجزيئات السيليكات التي تشتت الضوء الأزرق وتهطل كزجاج منصهر',
+                    'طبقة سميكة من الجليد المائي المتجمد'
+                ],
+                correct: 1,
+                explain: 'رغم تشابهه البصري مع الأرض، إلا أن لونه الأزرق ناتج عن سحب السيليكات الساخنة جداً التي تشتت الضوء الأزرق وتخلق عواصف زجاجية مدمرة.'
+            },
+            {
+                q: 'ماذا يحدث للحديد على الجانب النهاري من كوكب WASP-76b؟',
+                options: [
+                    'يتجمد ويشكل قارات معدنية صلبة',
+                    'يتبخر ويتحول إلى غاز تحمله الرياح للجانب الليلي ليهطل كمطر منصهر',
+                    'يتحول إلى ذهب بسبب الضغط الجوي'
+                ],
+                correct: 1,
+                explain: 'درجة الحرارة التي تصل إلى 2,400°C كافية لتبخير الحديد، فتدفعه الرياح العاتية إلى الجانب الليلي الأبرد حيث يتكثف ويهطل كقطرات حديد منصهر.'
+            }
+        ];
+
+        let quizIndex = 0;
+        let quizScore = 0;
+        let answeredCurrent = false;
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+
+            if (quizIndex >= quizData.length) {
+                let rank = 'راصد كوني مبتدئ';
+                if (quizScore === 3) rank = 'قائد مهمة في انفوسفير';
+                else if (quizScore === 2) rank = 'مستكشف أفق الحدث';
+
+                container.innerHTML = `
+                    <div class="text-center py-6 space-y-4">
+                        <div class="inline-block px-4 py-1.5 rounded-full bg-amberGlow/15 border border-amberGlow/30 text-amberGlow text-xs font-bold">
+                            اكتمل التقييم المعرفي
+                        </div>
+                        <h3 class="text-2xl sm:text-3xl font-black text-white">رتبتك: ${rank}</h3>
+                        <p class="text-gray-400 text-sm">أجبت بشكل صحيح على <span class="text-white font-bold">${quizScore} من ${quizData.length}</span> أسئلة حول عوالم الجحيم المتمردة.</p>
+                        <button onclick="resetQuiz()" class="mt-2 px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm font-bold transition">
+                            إعادة الاختبار
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const item = quizData[quizIndex];
+            answeredCurrent = false;
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between text-xs text-gray-400">
+                    <span>السؤال ${quizIndex + 1} من ${quizData.length}</span>
+                    <span>النقاط الحالية: ${quizScore}</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-extrabold text-white leading-relaxed">${item.q}</h3>
+                <div id="quiz-options" class="space-y-3">
+                    ${item.options.map((opt, i) => `
+                        <button onclick="answerQuiz(${i})" class="quiz-opt w-full text-right p-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-amberGlow/50 hover:bg-white/[0.06] text-sm text-gray-200 transition">
+                            ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="quiz-feedback" class="hidden p-4 rounded-xl text-sm leading-relaxed"></div>
+                <div id="quiz-next-wrap" class="hidden flex justify-end">
+                    <button onclick="nextQuiz()" class="px-6 py-2.5 rounded-xl bg-amberGlow text-space font-black text-sm hover:brightness-110 transition">
+                        ${quizIndex === quizData.length - 1 ? 'عرض الرتبة النهائية' : 'السؤال التالي'}
+                    </button>
+                </div>
+            `;
+        }
+
+        window.answerQuiz = function(selectedIdx) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+
+            const item = quizData[quizIndex];
+            const buttons = document.querySelectorAll('.quiz-opt');
+            const fb = document.getElementById('quiz-feedback');
+            const nextWrap = document.getElementById('quiz-next-wrap');
+
+            const isCorrect = selectedIdx === item.correct;
+            if (isCorrect) quizScore++;
+
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === item.correct) {
+                    btn.className = 'w-full text-right p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/50 text-sm text-emerald-200 font-bold';
+                } else if (i === selectedIdx && !isCorrect) {
+                    btn.className = 'w-full text-right p-4 rounded-xl bg-molten/15 border border-molten/50 text-sm text-red-200';
+                } else {
+                    btn.className = 'w-full text-right p-4 rounded-xl bg-white/[0.01] border border-white/5 text-sm text-gray-500';
+                }
+            });
+
+            fb.classList.remove('hidden');
+            fb.className = `p-4 rounded-xl text-sm leading-relaxed border ${
+                isCorrect 
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' 
+                : 'bg-molten/10 border-molten/30 text-amber-100'
+            }`;
+            fb.innerHTML = `<span class="font-black block mb-1">${isCorrect ? 'إجابة دقيقة!' : 'توضيح علمي:'}</span>${item.explain}`;
+            nextWrap.classList.remove('hidden');
+        };
+
+        window.nextQuiz = function() {
+            quizIndex++;
+            renderQuiz();
+        };
+
+        window.resetQuiz = function() {
+            quizIndex = 0;
+            quizScore = 0;
+            renderQuiz();
+        };
+
+        /* =========================================================
+           5. غرفة العمليات: وجّه التلسكوب (Interactive Audience Poll)
+           ========================================================= */
+        let pollItems = [
+            { id: 'rogue', label: 'الكواكب المارقة التي تسبح في الظلام بلا نجم', votes: 142 },
+            { id: 'diamond', label: 'عوالم الكربون: هل توجد كواكب مصنوعة من الألماس فعلاً؟', votes: 118 },
+            { id: 'ocean', label: 'كواكب المحيطات اللانهائية وأسرار الجليد الساخن', votes: 95 },
+            { id: 'neutron', label: 'الكواكب التي تدور حول النجوم النيوترونية النابضة', votes: 74 }
+        ];
+
+        let userVotedId = null;
+        try {
+            userVotedId = localStorage.getItem('infosphere_poll_vote');
+        } catch (e) {
+            userVotedId = null;
+        }
+
+        function renderPoll() {
+            const container = document.getElementById('poll-options');
+            const totalVotes = pollItems.reduce((sum, item) => sum + item.votes, 0);
+
+            container.innerHTML = pollItems.map(item => {
+                const pct = Math.round((item.votes / totalVotes) * 100);
+                const isChosen = userVotedId === item.id;
+                return `
+                    <button onclick="castVote('${item.id}')" class="w-full text-right p-4 rounded-xl border transition-all relative overflow-hidden ${
+                        isChosen 
+                        ? 'border-amberGlow bg-amberGlow/10' 
+                        : 'border-white/10 bg-white/[0.02] hover:border-white/25'
+                    }">
+                        ${userVotedId ? `<div class="bar-fill absolute inset-y-0 right-0 bg-amberGlow/15 pointer-events-none" style="width: ${pct}%;"></div>` : ''}
+                        <div class="relative z-10 flex items-center justify-between gap-4">
+                            <span class="text-sm font-bold text-white">${item.label}</span>
+                            ${userVotedId ? `<span class="text-sm font-black text-amberGlow shrink-0">${pct}%</span>` : `<span class="text-xs text-gray-500 shrink-0">صوّت</span>`}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            if (userVotedId) {
+                document.getElementById('poll-feedback').classList.remove('hidden');
+            }
+        }
+
+        window.castVote = function(id) {
+            if (userVotedId) return;
+            userVotedId = id;
+            const target = pollItems.find(i => i.id === id);
+            if (target) target.votes += 1;
+            try {
+                localStorage.setItem('infosphere_poll_vote', id);
+            } catch (e) {}
+            renderPoll();
+        };
+
+        /* =========================================================
+           التشغيل الأولي
+           ========================================================= */
+        renderPlanetCards();
+        updateDashboard();
+        renderProbes();
+        renderQuiz();
+        renderPoll();
+    </script>
+</body>
+</html>
